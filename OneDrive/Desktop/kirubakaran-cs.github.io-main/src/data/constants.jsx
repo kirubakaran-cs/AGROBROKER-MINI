@@ -24,7 +24,7 @@ export const NAV_ITEMS = [
 
 /* ── RESUME LINK ── */
 export const RESUME_URL =
-  "https://drive.google.com/file/d/1uXPipbplMNvSRy67olJzTWVWdvJSgHgp/view";
+  "https://drive.google.com/file/d/1Np0FZZu2hhn3NI114CD6IZoRQA65b6zD/view?usp=drive_link";
 
 /* ── HERO STATS BAR ── */
 export const HERO_STATS = [
