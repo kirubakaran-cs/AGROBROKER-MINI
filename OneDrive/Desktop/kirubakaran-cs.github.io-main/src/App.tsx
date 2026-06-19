@@ -1,4 +1,4 @@
-git import { Portfolio } from "./Portfolio";
+import { Portfolio } from "./Portfolio";
 
 export default function App() {
   return <Portfolio />;
