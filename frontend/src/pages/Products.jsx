@@ -1,101 +1,83 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { Link } from 'react-router-dom';
-import API from '../api/axios.js';
-import { AppContext } from '../App.jsx';
+import React, { useState } from "react";
+import { Plus, Download, Search, AlertTriangle } from "lucide-react";
+
+const initialProducts = [
+  { sku: "PRD-0001", name: "Wheat - Premium", category: "Wheat", unit: "Quintal", price: 3129, stock: 196, reorder: 100 },
+  { sku: "PRD-0002", name: "Wheat - Standard", category: "Wheat", unit: "Quintal", price: 1865, stock: 672, reorder: 100 },
+  { sku: "PRD-0003", name: "Wheat - Economy", category: "Wheat", unit: "Quintal", price: 2216, stock: 696, reorder: 100 },
+  { sku: "PRD-0004", name: "Rice - Premium", category: "Rice", unit: "Quintal", price: 3388, stock: 610, reorder: 100 },
+  { sku: "PRD-0005", name: "Rice - Standard", category: "Rice", unit: "Quintal", price: 3560, stock: 382, reorder: 100 },
+  { sku: "PRD-0006", name: "Rice - Economy", category: "Rice", unit: "Quintal", price: 3438, stock: 520, reorder: 100 },
+  { sku: "PRD-0007", name: "Cotton - Premium", category: "Cotton", unit: "Quintal", price: 2617, stock: 270, reorder: 100 },
+  { sku: "PRD-0008", name: "Cotton - Standard", category: "Cotton", unit: "Quintal", price: 3373, stock: 525, reorder: 100 },
+  { sku: "PRD-0009", name: "Cotton - Economy", category: "Cotton", unit: "Quintal", price: 3894, stock: 655, reorder: 100 },
+  { sku: "PRD-0010", name: "Sugarcane - Premium", category: "Sugarcane", unit: "Quintal", price: 3949, stock: 702, reorder: 100 },
+];
 
 export default function Products() {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const { showToast } = useContext(AppContext);
+  const [products] = useState(initialProducts);
+  const [query, setQuery] = useState("");
 
-  const fetchCommodityRegistry = async () => {
-    try {
-      const response = await API.get('/products');
-      if (response.data?.success) {
-        setProducts(response.data.data);
-      }
-    } catch (error) {
-      showToast('Inventory extraction runtime pipeline choked.', 'error');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchCommodityRegistry();
-  }, []);
-
-  const handleDeleteProduct = async (id) => {
-    if (!window.confirm('Wipe this commodity matrix asset completely?')) return;
-    try {
-      const response = await API.delete(`/products/${id}`);
-      if (response.data?.success) {
-        showToast('Asset row removed completely from ledger tracking nodes.');
-        fetchCommodityRegistry();
-      }
-    } catch (error) {
-      showToast(error.response?.data?.message || 'Deletion failed due to cross references.', 'error');
-    }
-  };
+  const filtered = products.filter(p => p.name.toLowerCase().includes(query.toLowerCase()) || p.sku.toLowerCase().includes(query.toLowerCase()));
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-end">
-        <Link
-          to="/products/add"
-          className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm rounded-lg shadow-xs transition-colors cursor-pointer"
-        >
-          Add New Commodity Matrix
-        </Link>
+    <div className="p-6 lg:p-8 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">Product Management</h1>
+          <p className="text-xs text-slate-500 mt-0.5">{products.length} products across 8 categories</p>
+        </div>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <button className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded-[8px] text-xs transition-colors cursor-pointer">
+            <Download className="h-3.5 w-3.5 text-slate-400" /> Export CSV
+          </button>
+          <button className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#10B981] hover:bg-emerald-600 text-white font-semibold rounded-[8px] text-xs transition-all cursor-pointer shadow-xs">
+            <Plus className="h-3.5 w-3.5" /> Add Product
+          </button>
+        </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+      <div className="relative max-w-md bg-white rounded-[8px] shadow-xs">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 h-3.5 w-3.5 pointer-events-none" />
+        <input 
+          type="text" 
+          placeholder="Filter products catalog by code or label..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="w-full pl-9 pr-4 py-1.5 bg-white border border-slate-200 rounded-[8px] text-xs focus:outline-none focus:border-slate-400 transition-all text-slate-700"
+        />
+      </div>
+
+      <div className="bg-white border border-[#E2E8F0] rounded-[12px] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
+          <table className="w-full text-left border-collapse whitespace-nowrap">
             <thead>
-              <tr className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                <th className="p-4">Commodity Label Name</th>
-                <th className="p-4">Category Group</th>
-                <th className="p-4">Live Warehouse Stock</th>
-                <th className="p-4">Scale Units</th>
-                <th className="p-4">Base Floor Cost</th>
-                <th className="p-4 text-center">Actions</th>
+              <tr className="bg-slate-50/70 border-b border-[#E2E8F0] text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <th className="p-3.5 pl-6">SKU Code</th>
+                <th className="p-3.5">Product Variant Name</th>
+                <th className="p-3.5">Category Group</th>
+                <th className="p-3.5">Scale Unit</th>
+                <th className="p-3.5 text-right">Base Price</th>
+                <th className="p-3.5 text-right">Warehouse Stock</th>
+                <th className="p-3.5 text-right pr-6">Reorder Bound</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-slate-700">
-              {loading ? (
-                <tr>
-                  <td colSpan="6" className="p-12 text-center bg-white"><div className="w-8 h-8 spinner-ring mx-auto"></div></td>
+            <tbody className="divide-y divide-slate-100 text-xs font-medium text-slate-600">
+              {filtered.map((product) => (
+                <tr key={product.sku} className="hover:bg-slate-50/60 transition-colors">
+                  <td className="p-3.5 pl-6 font-mono font-semibold text-slate-400 text-[11px]">{product.sku}</td>
+                  <td className="p-3.5 font-bold text-slate-900">{product.name}</td>
+                  <td className="p-3.5 text-slate-500">{product.category}</td>
+                  <td className="p-3.5 text-slate-400 text-[11px]">{product.unit}</td>
+                  <td className="p-3.5 text-right font-bold text-slate-900 font-mono">₹{product.price.toLocaleString("en-IN")}</td>
+                  <td className="p-3.5 text-right">
+                    <span className="font-bold font-mono px-2 py-0.5 bg-slate-100 border border-slate-200/60 text-slate-700 rounded-[4px]">
+                      {product.stock}
+                    </span>
+                  </td>
+                  <td className="p-3.5 text-right pr-6 font-mono text-slate-400">{product.reorder}</td>
                 </tr>
-              ) : products.length === 0 ? (
-                <tr>
-                  <td colSpan="6" className="p-8 text-center text-slate-400 italic bg-white">No items established in product lines.</td>
-                </tr>
-              ) : (
-                products.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50/50 transition-colors">
-                    <td className="p-4 font-bold text-slate-900">{p.name}</td>
-                    <td className="p-4"><span className="px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold rounded-md">{p.category}</span></td>
-                    <td className="p-4 font-mono font-bold text-indigo-600">{p.stock.toLocaleString()}</td>
-                    <td className="p-4 font-mono text-xs">{p.unit}</td>
-                    <td className="p-4 font-mono font-semibold">₹{p.basePrice.toFixed(2)}</td>
-                    <td className="p-4 text-center space-x-2">
-                      <Link
-                        to={`/products/edit/${p.id}`}
-                        className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-md transition-colors"
-                      >
-                        Edit
-                      </Link>
-                      <button
-                        onClick={() => handleDeleteProduct(p.id)}
-                        className="px-3 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-md transition-colors cursor-pointer"
-                      >
-                        Wipe
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
+              ))}
             </tbody>
           </table>
         </div>

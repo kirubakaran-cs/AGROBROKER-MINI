@@ -2,6 +2,7 @@ import React, { createContext, useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Link, useNavigate, useLocation } from 'react-router-dom';
 import { authService } from './services/authService.js';
 
+
 // Import Pages
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';

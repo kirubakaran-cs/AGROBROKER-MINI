@@ -1,211 +1,94 @@
-import React, { useState, useEffect, useContext } from 'react';
-import API from '../api/axios.js';
-import { AppContext } from '../App.jsx';
+import React, { useState } from "react";
+import { Plus, Download, Search, CheckCircle2, Clock } from "lucide-react";
+
+const initialTransactions = [
+  { id: "TXN-0001", date: "2026-05-13", farmer: "Ramesh Reddy", wholesaler: "Sunrise Traders", product: "Wheat - Premium", qty: 105, rate: 3129, total: 328545, commission: 8214, status: "completed" },
+  { id: "TXN-0002", date: "2026-06-10", farmer: "Manoj Patel", wholesaler: "Golden Traders", product: "Wheat - Economy", qty: 11, rate: 2216, total: 24376, commission: 609, status: "completed" },
+  { id: "TXN-0003", date: "2026-06-17", farmer: "Sunita Reddy", wholesaler: "Golden Traders", product: "Pulses - Economy", qty: 31, rate: 2432, total: 75392, commission: 1885, status: "completed" },
+  { id: "TXN-0004", date: "2026-05-09", farmer: "Ramesh Choudhary", wholesaler: "Green Traders", product: "Cotton - Economy", qty: 30, rate: 3894, total: 116820, commission: 2921, status: "pending" },
+  { id: "TXN-0005", date: "2026-05-07", farmer: "Kavita Naidu", wholesaler: "Ganga Traders", product: "Soybean - Standard", qty: 20, rate: 2250, total: 45000, commission: 1125, status: "completed" },
+  { id: "TXN-0006", date: "2026-05-18", farmer: "Priya Sharma", wholesaler: "Annapurna Traders", product: "Cotton - Premium", qty: 95, rate: 2617, total: 248615, commission: 6215, status: "completed" },
+  { id: "TXN-0007", date: "2026-05-20", farmer: "Vijay Yadav", wholesaler: "Krishna Traders", product: "Pulses - Premium", qty: 119, rate: 2732, total: 325108, commission: 8128, status: "pending" },
+  { id: "TXN-0008", date: "2026-05-09", farmer: "Priya Verma", wholesaler: "Annapurna Traders", product: "Mustard - Economy", qty: 90, rate: 3225, total: 290250, commission: 7256, status: "pending" },
+  { id: "TXN-0009", date: "2026-06-02", farmer: "Manoj Gupta", wholesaler: "Sunrise Traders", product: "Maize - Premium", qty: 121, rate: 2308, total: 279268, commission: 6982, status: "completed" },
+  { id: "TXN-0010", date: "2026-05-13", farmer: "Manoj Verma", wholesaler: "Ganga Traders", product: "Cotton - Standard", qty: 12, rate: 3373, total: 40476, commission: 1012, status: "pending" },
+];
 
 export default function Transactions() {
-  const [transactions, setTransactions] = useState([]);
-  const [farmers, setFarmers] = useState([]);
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const { showToast } = useContext(AppContext);
+  const [txns] = useState(initialTransactions);
+  const [query, setQuery] = useState("");
 
-  const [formData, setFormData] = useState({
-    farmerId: '',
-    productId: '',
-    quantity: '',
-    ratePerUnit: '',
-    brokerageRate: '2.0',
-    type: 'BUY'
-  });
-
-  const fetchOperationalData = async () => {
-    try {
-      const [txRes, farmerRes, productRes] = await Promise.all([
-        API.get('/transactions'),
-        API.get('/farmers?limit=100'),
-        API.get('/products')
-      ]);
-      setTransactions(txRes.data.data);
-      setFarmers(farmerRes.data.data);
-      setProducts(productRes.data.data);
-    } catch (error) {
-      showToast('Error syncing context information from core services.', 'error');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchOperationalData();
-  }, []);
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
-
-  const handleCreateTransaction = async (e) => {
-    e.preventDefault();
-    setSubmitting(true);
-    try {
-      const response = await API.post('/transactions', {
-        farmerId: parseInt(formData.farmerId, 10),
-        productId: parseInt(formData.productId, 10),
-        quantity: parseFloat(formData.quantity),
-        ratePerUnit: parseFloat(formData.ratePerUnit),
-        brokerageRate: parseFloat(formData.brokerageRate),
-        type: formData.type
-      });
-      if (response.data?.success) {
-        showToast('Deal executed on trading floor. Inventory stocks reconciled.');
-        setFormData({ farmerId: '', productId: '', quantity: '', ratePerUnit: '', brokerageRate: '2.0', type: 'BUY' });
-        fetchOperationalData();
-      }
-    } catch (error) {
-      showToast(error.response?.data?.message || 'Transaction rejected by backend validation engine.', 'error');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleCancelTransaction = async (id) => {
-    if (!window.confirm('Revoke this trade transaction? Stock levels will reverse instantly.')) return;
-    try {
-      const response = await API.put(`/transactions/${id}/cancel`);
-      if (response.data?.success) {
-        showToast('Transaction fully revoked. Inventory metrics restored.');
-        fetchOperationalData();
-      }
-    } catch (error) {
-      showToast(error.response?.data?.message || 'Error occurred during cancellation phase.', 'error');
-    }
-  };
+  const filtered = txns.filter(t => t.farmer.toLowerCase().includes(query.toLowerCase()) || t.id.toLowerCase().includes(query.toLowerCase()));
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 items-start">
-      {/* Dynamic Order Entry Desk */}
-      <div className="xl:col-span-1 bg-white border border-slate-200 rounded-xl p-6 shadow-xs">
-        <h3 className="text-sm font-bold tracking-wide uppercase text-slate-800 mb-4 border-b border-slate-100 pb-2">Order Execution Desk</h3>
-        <form onSubmit={handleCreateTransaction} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Deal Type</label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setFormData(p => ({ ...p, type: 'BUY' }))}
-                className={`py-2 text-xs font-bold rounded-lg border text-center transition-colors cursor-pointer ${formData.type === 'BUY' ? 'bg-blue-600 border-blue-600 text-white' : 'bg-slate-50 border-slate-300 text-slate-700'}`}
-              >
-                BUY (From Farmer)
-              </button>
-              <button
-                type="button"
-                onClick={() => setFormData(p => ({ ...p, type: 'SELL' }))}
-                className={`py-2 text-xs font-bold rounded-lg border text-center transition-colors cursor-pointer ${formData.type === 'SELL' ? 'bg-orange-600 border-orange-600 text-white' : 'bg-slate-50 border-slate-300 text-slate-700'}`}
-              >
-                SELL (To Market)
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Target Farmer</label>
-            <select name="farmerId" required value={formData.farmerId} onChange={handleInputChange} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50">
-              <option value="">-- Choose Account --</option>
-              {farmers.map(f => <option key={f.id} value={f.id}>{f.name} ({f.village})</option>)}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Commodity Asset</label>
-            <select name="productId" required value={formData.productId} onChange={handleInputChange} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50">
-              <option value="">-- Choose Asset --</option>
-              {products.map(p => <option key={p.id} value={p.id}>{p.name} [Stock: {p.stock} {p.unit}]</option>)}
-            </select>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Volume Quantity</label>
-              <input type="number" step="any" min="0.01" name="quantity" required value={formData.quantity} onChange={handleInputChange} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50 font-mono" placeholder="0.00" />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Rate Per Unit (₹)</label>
-              <input type="number" step="any" min="0.01" name="ratePerUnit" required value={formData.ratePerUnit} onChange={handleInputChange} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50 font-mono" placeholder="0.00" />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">Brokerage Cut Rate (%)</label>
-            <input type="number" step="any" min="0" max="100" name="brokerageRate" required value={formData.brokerageRate} onChange={handleInputChange} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50 font-mono" />
-          </div>
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className={`w-full py-2.5 rounded-lg text-white font-bold text-sm transition-colors shadow-xs mt-2 cursor-pointer flex justify-center items-center gap-2 ${formData.type === 'BUY' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-orange-600 hover:bg-orange-700'}`}
-          >
-            {submitting ? <div className="w-4 h-4 spinner-ring !border-t-white"></div> : `Execute ${formData.type} Order`}
+    <div className="p-6 lg:p-8 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">Market Deals</h1>
+          <p className="text-xs text-slate-500 mt-0.5">{txns.length} total brokered deals</p>
+        </div>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <button className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded-[8px] text-xs transition-colors cursor-pointer">
+            <Download className="h-3.5 w-3.5 text-slate-400" /> Export CSV
           </button>
-        </form>
+          <button className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#10B981] hover:bg-emerald-600 text-white font-semibold rounded-[8px] text-xs transition-all cursor-pointer shadow-xs">
+            <Plus className="h-3.5 w-3.5" /> New Transaction
+          </button>
+        </div>
       </div>
 
-      {/* Audit Logs Workspace Container */}
-      <div className="xl:col-span-2 bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-        <div className="px-6 py-4 bg-slate-50/70 border-b border-slate-200">
-          <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wide">Historical Trading Audit Logs</h3>
-        </div>
+      <div className="relative max-w-md bg-white rounded-[8px] shadow-xs">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 h-3.5 w-3.5 pointer-events-none" />
+        <input 
+          type="text" 
+          placeholder="Filter brokered tracking nodes..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="w-full pl-9 pr-4 py-1.5 bg-white border border-slate-200 rounded-[8px] text-xs focus:outline-none focus:border-slate-400 transition-all text-slate-700"
+        />
+      </div>
+
+      <div className="bg-white border border-[#E2E8F0] rounded-[12px] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
+          <table className="w-full text-left border-collapse whitespace-nowrap">
             <thead>
-              <tr className="bg-slate-100 text-slate-600 font-semibold border-b border-slate-200">
-                <th className="p-3">Reference ID</th>
-                <th className="p-3">Farmer / Asset</th>
-                <th className="p-3">Deal Volume</th>
-                <th className="p-3">Gross Settlements</th>
-                <th className="p-3">Broker Comm.</th>
-                <th className="p-3 text-center">Direction</th>
-                <th className="p-3">Status Matrix</th>
+              <tr className="bg-slate-50/70 border-b border-[#E2E8F0] text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <th className="p-3.5 pl-6">ID</th>
+                <th className="p-3.5">Execution Date</th>
+                <th className="p-3.5">Farmer Node</th>
+                <th className="p-3.5">Wholesaler Node</th>
+                <th className="p-3.5">Product Variant</th>
+                <th className="p-3.5 text-right">Qty</th>
+                <th className="p-3.5 text-right">Rate</th>
+                <th className="p-3.5 text-right">Gross Total</th>
+                <th className="p-3.5 text-right text-emerald-600">Broker Comm.</th>
+                <th className="p-3.5 text-center pr-6">Status Matrix</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-slate-700">
-              {loading ? (
-                <tr>
-                  <td colSpan="7" className="p-8 text-center"><div className="w-6 h-6 spinner-ring mx-auto"></div></td>
+            <tbody className="divide-y divide-slate-100 text-xs font-medium text-slate-600">
+              {filtered.map((t) => (
+                <tr key={t.id} className="hover:bg-slate-50/60 transition-colors">
+                  <td className="p-3.5 pl-6 font-mono font-semibold text-slate-400 text-[11px]">{t.id}</td>
+                  <td className="p-3.5 font-mono text-slate-500">{t.date}</td>
+                  <td className="p-3.5 font-bold text-slate-900">{t.farmer}</td>
+                  <td className="p-3.5 font-semibold text-slate-700">{t.wholesaler}</td>
+                  <td className="p-3.5 text-slate-500">{t.product}</td>
+                  <td className="p-3.5 text-right font-mono font-bold text-slate-800">{t.qty}</td>
+                  <td className="p-3.5 text-right font-mono text-slate-400">₹{t.rate.toLocaleString("en-IN")}</td>
+                  <td className="p-3.5 text-right font-bold font-mono text-slate-900">₹{t.total.toLocaleString("en-IN")}</td>
+                  <td className="p-3.5 text-right font-bold font-mono text-emerald-600 bg-emerald-50/30">₹{t.commission.toLocaleString("en-IN")}</td>
+                  <td className="p-3.5 text-center pr-6">
+                    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-tight border ${
+                      t.status === "completed" 
+                        ? "bg-emerald-50 text-[#22C55E] border-emerald-200/50" 
+                        : "bg-amber-50 text-[#F59E0B] border-amber-200/50"
+                    }`}>
+                      {t.status === "completed" ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
+                      {t.status}
+                    </span>
+                  </td>
                 </tr>
-              ) : transactions.length === 0 ? (
-                <tr>
-                  <td colSpan="7" className="p-6 text-center text-slate-400 italic">No business history registered on database tiers yet.</td>
-                </tr>
-              ) : (
-                transactions.map((tx) => (
-                  <tr key={tx.id} className={`hover:bg-slate-50/40 transition-colors ${tx.status === 'CANCELLED' ? 'bg-slate-50 opacity-60 line-through' : ''}`}>
-                    <td className="p-3 font-mono text-xs text-slate-400">TXN-000{tx.id}</td>
-                    <td className="p-3">
-                      <div className="font-bold text-slate-900">{tx.farmer?.name}</div>
-                      <div className="text-xs text-slate-500 font-medium">{tx.product?.name}</div>
-                    </td>
-                    <td className="p-3 font-mono text-xs">{tx.quantity} {tx.product?.unit}</td>
-                    <td className="p-3 font-mono font-semibold">₹{tx.totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                    <td className="p-3 font-mono text-xs text-teal-700 font-bold">₹{tx.commissionEarned.toLocaleString()}</td>
-                    <td className="p-3 text-center">
-                      <span className={`inline-block px-2 py-0.5 rounded text-xs font-bold ${tx.type === 'BUY' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-orange-50 text-orange-700 border border-orange-200'}`}>{tx.type}</span>
-                    </td>
-                    <td className="p-3 text-right">
-                      {tx.status === 'COMPLETED' ? (
-                        <button
-                          onClick={() => handleCancelTransaction(tx.id)}
-                          className="px-2 py-1 text-2xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded hover:bg-rose-100 transition-colors cursor-pointer"
-                        >
-                          Revoke
-                        </button>
-                      ) : (
-                        <span className="text-xs text-slate-400 italic font-medium">Voided</span>
-                      )}
-                    </td>
-                  </tr>
-                ))
-              )}
+              ))}
             </tbody>
           </table>
         </div>
