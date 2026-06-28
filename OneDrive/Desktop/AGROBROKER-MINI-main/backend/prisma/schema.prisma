@@ -1,0 +1,119 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  ADMIN
+  BROKER
+  STAFF
+}
+
+enum PaymentType {
+  INBOUND
+  OUTBOUND
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  UPI
+  CHECK
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  email        String        @unique
+  password     String
+  name         String
+  role         Role          @default(BROKER)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  transactions Transaction[]
+  payments     Payment[]
+
+  @@map("users")
+}
+
+model Farmer {
+  id           Int           @id @default(autoincrement())
+  name         String
+  phone        String        @unique
+  address      String
+  village      String
+  district     String
+  state        String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  transactions Transaction[]
+  payments     Payment[]
+
+  @@map("farmers")
+}
+
+model Product {
+  id           Int           @id @default(autoincrement())
+  name         String        @unique
+  category     String
+  stock        Float         @default(0.0) // Unit in Kilograms/Quintals
+  unit         String        @default("KG")
+  basePrice    Float         @default(0.0) // Cost price per unit from farmer
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  transactions Transaction[]
+
+  @@map("products")
+}
+
+model Transaction {
+  id              Int               @id @default(autoincrement())
+  brokerId        Int
+  farmerId        Int
+  productId       Int
+  quantity        Float
+  ratePerUnit     Float
+  totalAmount     Float             // quantity * ratePerUnit
+  brokerageRate   Float             // percentage (e.g., 2.5 for 2.5%)
+  commissionEarned Float             // (totalAmount * brokerageRate) / 100
+  finalAmount     Float             // totalAmount + commissionEarned (or deducted based on deal type)
+  type            String            // "BUY" (From Farmer) or "SELL" (To Market/Trader)
+  status          TransactionStatus @default(COMPLETED)
+  transactionDate DateTime          @default(now())
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  broker          User              @relation(fields: [brokerId], references: [id], onDelete: Cascade)
+  farmer          Farmer            @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  product         Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("transactions")
+}
+
+model Payment {
+  id          Int           @id @default(autoincrement())
+  brokerId    Int
+  farmerId    Int
+  amount      Float
+  type        PaymentType   // INBOUND (received from sales/trader) or OUTBOUND (paid to farmer)
+  method      PaymentMethod @default(CASH)
+  referenceNo String?       // Bank Txn ID, Check ID, etc.
+  remarks     String?
+  paymentDate DateTime      @default(now())
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  broker      User          @relation(fields: [brokerId], references: [id], onDelete: Cascade)
+  farmer      Farmer        @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
