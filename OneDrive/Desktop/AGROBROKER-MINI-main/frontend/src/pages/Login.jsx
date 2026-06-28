@@ -150,7 +150,12 @@ navigate("/");
             <div className="space-y-1 relative">
               <div className="flex items-center justify-between px-0.5">
                 <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Security Credentials Key</label>
-                <button type="button" className="text-[10px] font-bold text-[#2563EB] hover:underline cursor-pointer">Forgot Password?</button>
+               <Link
+  to="/forgot-password"
+  className="text-[10px] font-bold text-[#2563EB] hover:underline cursor-pointer"
+>
+  Forgot Password?
+</Link>
               </div>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />

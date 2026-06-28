@@ -13,7 +13,7 @@ export default function MySecurityProfile() {
         {/* Profile Card Summary */}
         <div className="md:col-span-1 bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center text-center">
           <div className="w-16 h-16 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xl shadow-inner mb-3">
-            KB
+            KK
           </div>
           <h4 className="text-base font-bold text-slate-900">kirubakaran</h4>
           <p className="text-xs text-slate-400 font-mono mt-0.5">ID: OP-44910</p>

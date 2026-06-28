@@ -54,13 +54,7 @@ function LayoutWrapper() {
     { label: 'My Security Profile', path: '/profile' },
   ];
 
-  // Bypass application layout shell during authentication flows
-  if (['/login', '/register'].includes(location.pathname)) {
-    return <Routes>
-      <Route path="/login" element={<Login setUser={setUser} />} />
-      <Route path="/register" element={<Register />} />
-    </Routes>;
-  }
+ 
 
   return (
     <div className="flex h-screen bg-slate-100 overflow-hidden">
@@ -95,7 +89,7 @@ function LayoutWrapper() {
             onClick={handleLogout}
             className="w-full text-left px-4 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-950/40 hover:text-rose-300 rounded-md transition-colors"
           >
-            Sign Out Session
+            Sign Out 
           </button>
         </div>
       </aside>
@@ -123,7 +117,6 @@ function LayoutWrapper() {
             <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
             <Route path="/payments" element={<ProtectedRoute><Payments /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
@@ -148,20 +141,30 @@ export default function App() {
 
   return (
     <AppContext.Provider value={{ showToast }}>
-      <BrowserRouter>
-        <LayoutWrapper />
-      </BrowserRouter>
+  <BrowserRouter>
+    <Routes>
+      {/* Authentication Pages */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+  
 
-      {/* Micro Global Notification Engine component banner */}
-      {globalToast && (
-        <div className={`fixed bottom-5 right-5 px-6 py-3.5 rounded-lg shadow-xl text-white font-medium text-sm transition-all duration-300 z-50 border transform translate-y-0 ${
-          globalToast.type === 'error' 
-            ? 'bg-rose-600 border-rose-500 shadow-rose-900/10' 
-            : 'bg-emerald-600 border-emerald-500 shadow-emerald-900/10'
-        }`}>
-          {globalToast.message}
-        </div>
-      )}
-    </AppContext.Provider>
+      {/* Dashboard Layout */}
+      <Route path="/*" element={<LayoutWrapper />} />
+    </Routes>
+  </BrowserRouter>
+
+  {globalToast && (
+    <div
+      className={`fixed bottom-5 right-5 px-6 py-3.5 rounded-lg shadow-xl text-white font-medium text-sm transition-all duration-300 z-50 border ${
+        globalToast.type === "error"
+          ? "bg-rose-600 border-rose-500"
+          : "bg-emerald-600 border-emerald-500"
+      }`}
+    >
+      {globalToast.message}
+    </div>
+  )}
+</AppContext.Provider>
   );
 }

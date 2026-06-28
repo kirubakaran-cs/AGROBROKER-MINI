@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
   Users, Store, Landmark, ArrowUpRight, ArrowDownRight, 
@@ -33,6 +34,8 @@ const salesByCropData = [
 ];
 
 export default function Dashboard() {
+  const navigate = useNavigate();
+
   return (
     <div className="p-6 lg:p-8 bg-[#F8FAFC] min-h-screen space-y-8 font-sans">
       
@@ -42,13 +45,15 @@ export default function Dashboard() {
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">Dashboard</h1>
           <p className="text-sm text-slate-500 mt-1">Real-time overview of brokerage operations</p>
         </div>
-        <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#10B981] hover:bg-emerald-600 text-white font-semibold rounded-[12px] text-sm transition-all shadow-md shadow-emerald-500/10 cursor-pointer self-start sm:self-auto"
-        >
-          <Plus className="h-4 w-4" /> New Transaction
-        </motion.button>
+       <motion.button
+  whileHover={{ scale: 1.02 }}
+  whileTap={{ scale: 0.98 }}
+  onClick={() => navigate("/transactions")}
+  className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#10B981] hover:bg-emerald-600 text-white font-semibold rounded-[12px] text-sm transition-all shadow-md shadow-emerald-500/10 cursor-pointer self-start sm:self-auto"
+>
+  <Plus className="h-4 w-4" />
+  New Transaction
+</motion.button>
       </div>
 
       {/* Analytics Kpi Summary Grid */}
